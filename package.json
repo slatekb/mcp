@@ -7,7 +7,7 @@
   "homepage": "https://slatekb.com",
   "repository": {
     "type": "git",
-    "url": "https://github.com/slatekb/mcp.git"
+    "url": "git+https://github.com/slatekb/mcp.git"
   },
   "bugs": {
     "url": "https://github.com/slatekb/mcp/issues"
@@ -25,8 +25,8 @@
     "slatekb"
   ],
   "bin": {
-    "slatekb-mcp": "./bin/slatekb-mcp.mjs",
-    "slatekb-import-rules": "./scripts/import-rules.mjs"
+    "slatekb-mcp": "bin/slatekb-mcp.mjs",
+    "slatekb-import-rules": "scripts/import-rules.mjs"
   },
   "files": [
     "bin/",
