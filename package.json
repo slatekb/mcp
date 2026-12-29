@@ -1,0 +1,44 @@
+{
+  "name": "@slatekb/mcp",
+  "version": "1.0.0",
+  "description": "Stdio-to-Streamable-HTTP MCP bridge, rule importer, and client configs for SlateKB.",
+  "type": "module",
+  "license": "MIT",
+  "homepage": "https://slatekb.com",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/slatekb/mcp.git"
+  },
+  "bugs": {
+    "url": "https://github.com/slatekb/mcp/issues"
+  },
+  "keywords": [
+    "mcp",
+    "model-context-protocol",
+    "ai-agents",
+    "claude-code",
+    "cursor",
+    "codex",
+    "gemini",
+    "memory",
+    "knowledge-base",
+    "slatekb"
+  ],
+  "bin": {
+    "slatekb-mcp": "./bin/slatekb-mcp.mjs",
+    "slatekb-import-rules": "./scripts/import-rules.mjs"
+  },
+  "files": [
+    "bin/",
+    "scripts/",
+    "rules/",
+    "README.md",
+    "LICENSE"
+  ],
+  "engines": {
+    "node": ">=18.0.0"
+  },
+  "scripts": {
+    "test": "node --test tests/*.test.mjs"
+  }
+}

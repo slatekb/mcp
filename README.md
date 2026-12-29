@@ -1,0 +1,129 @@
+# SlateKB MCP & Agent Toolkit
+
+Shared, deterministic memory across Claude Code, Cursor, Codex, and Gemini CLI over remote MCP (`https://slatekb.com/mcp`).
+
+This repository contains:
+- **Native remote MCP setup** for Claude Code, Cursor, Codex, and Gemini CLI (OAuth 2.1 PKCE or scoped Bearer token)
+- **Zero-dependency stdio-to-HTTP bridge** (`bin/slatekb-mcp.mjs` / `@slatekb/mcp`) for stdio-only MCP clients
+- **Rule importer** (`scripts/import-rules.mjs`) to migrate an existing `CLAUDE.md`, `AGENTS.md`, or `.cursorrules` file into SlateKB in one command
+- **Drop-in rule templates** (`rules/`) so every agent recalls before guessing and supersedes stale notes instead of appending conflicts
+
+## Quick Start (Native Remote MCP)
+
+Most modern clients connect directly to `https://slatekb.com/mcp` with no local proxy required.
+
+### Claude Code
+
+```bash
+claude mcp add --transport http slatekb https://slatekb.com/mcp
+```
+
+Run `/mcp` inside Claude Code to sign in with OAuth 2.1 in your browser.
+
+### Cursor (`.cursor/mcp.json`)
+
+```json
+{
+  "mcpServers": {
+    "slatekb": {
+      "url": "https://slatekb.com/mcp"
+    }
+  }
+}
+```
+
+### OpenAI Codex (`~/.codex/config.toml`)
+
+```toml
+[mcp_servers.slatekb]
+url = "https://slatekb.com/mcp"
+bearer_token_env_var = "SLATEKB_TOKEN"
+```
+
+### Gemini CLI (`~/.gemini/settings.json`)
+
+```json
+{
+  "mcpServers": {
+    "slatekb": {
+      "httpUrl": "https://slatekb.com/mcp",
+      "headers": {
+        "Authorization": "Bearer ${SLATEKB_TOKEN}"
+      }
+    }
+  }
+}
+```
+
+## Stdio Bridge (for Stdio-Only Clients)
+
+If your MCP host only supports local stdio servers, run the zero-dependency Node bridge (`Node >= 18`):
+
+```json
+{
+  "mcpServers": {
+    "slatekb": {
+      "command": "npx",
+      "args": ["-y", "@slatekb/mcp"],
+      "env": {
+        "SLATEKB_TOKEN": "skb_your_scoped_api_key"
+      }
+    }
+  }
+}
+```
+
+Create a scoped API key at [slatekb.com/settings](https://slatekb.com/settings).
+
+## Import Your Existing `CLAUDE.md` or `AGENTS.md`
+
+Populate a new workspace from your existing rules file in seconds:
+
+```bash
+# Preview sections first
+node scripts/import-rules.mjs ./CLAUDE.md --project my-app --dry-run
+
+# Import as tagged rule entries
+SLATEKB_TOKEN=skb_... node scripts/import-rules.mjs ./CLAUDE.md \
+  --project my-app \
+  --tags rule,backend \
+  --paths src/
+```
+
+## Agent Rule Templates
+
+Copy the starter snippet for your client from [`rules/`](./rules/):
+- [`rules/CLAUDE.md`](./rules/CLAUDE.md)
+- [`rules/AGENTS.md`](./rules/AGENTS.md)
+- [`rules/cursor-slatekb.mdc`](./rules/cursor-slatekb.mdc)
+- [`rules/GEMINI.md`](./rules/GEMINI.md)
+
+## Optional `kb` CLI
+
+For shell scripts, CI pipelines, and fast terminal search alongside MCP:
+
+```bash
+curl -fsSL https://slatekb.com/install.sh | sh
+```
+
+Release checksums are published at [slatekb.com/releases/kb/SHA256SUMS](https://slatekb.com/releases/kb/SHA256SUMS). Linux Homebrew users can also install from [`slatekb/homebrew-tap`](https://github.com/slatekb/homebrew-tap):
+
+```bash
+brew install slatekb/tap/kb
+```
+
+## Tests
+
+```bash
+npm test
+```
+
+## Links & Support
+
+- Website & docs: [slatekb.com](https://slatekb.com) · [slatekb.com/docs](https://slatekb.com/docs)
+- Issues & feature requests: [GitHub Issues](https://github.com/slatekb/mcp/issues)
+- Security disclosures: see [`SECURITY.md`](./SECURITY.md)
+
+## License
+
+MIT License. Copyright (c) 2026 GigWing, Inc.

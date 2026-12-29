@@ -1,0 +1,9 @@
+---
+description: Use SlateKB MCP as shared memory across coding agents
+alwaysApply: true
+---
+
+- Before non-trivial work, call `kb_recall` for the topic and `kb_about` for unfamiliar files.
+- Check each result's `verdict`: trust `valid`, re-verify `stale`, and follow `superseded_by` for `superseded`.
+- After learning a non-obvious decision, build gotcha, or standing convention, save it with `kb_remember` (`tags`, `project`, `paths`). Never store secrets in plain notes.
+- When an earlier fact changes, supersede it with `kb_supersede` instead of appending a conflicting entry.
