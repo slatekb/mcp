@@ -1,6 +1,10 @@
 # SlateKB MCP & Agent Toolkit
 
+[![SlateKB MCP connector](https://glama.ai/mcp/connectors/com.slatekb/slatekb/badges/score.svg)](https://glama.ai/mcp/connectors/com.slatekb/slatekb)
+
 Shared, deterministic memory across Claude Code, Cursor, Codex, and Gemini CLI over remote MCP (`https://slatekb.com/mcp`).
+
+Inspect tools, schema health, and test the remote endpoint online via the [SlateKB Glama MCP Connector listing](https://glama.ai/mcp/connectors/com.slatekb/slatekb) and [Glama MCP Inspector](https://glama.ai/mcp/inspector).
 
 This repository contains:
 - **Native remote MCP setup** for Claude Code, Cursor, Codex, and Gemini CLI (OAuth 2.1 PKCE or scoped Bearer token)
