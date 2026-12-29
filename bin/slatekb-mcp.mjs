@@ -166,7 +166,7 @@ function usage() {
       "Stdio-to-Streamable-HTTP MCP bridge for SlateKB (https://slatekb.com/mcp).",
       "",
       "Usage:",
-      "  SLATEKB_TOKEN=skb_... npx -y @slatekb/mcp",
+      "  SLATEKB_TOKEN=skb_... npx -y slatekb-mcp",
       "",
       "Environment:",
       "  SLATEKB_TOKEN  Scoped API key from https://slatekb.com/settings (required)",

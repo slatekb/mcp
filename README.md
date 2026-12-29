@@ -8,7 +8,7 @@ Inspect tools, schema health, and test the remote endpoint online via the [Slate
 
 This repository contains:
 - **Native remote MCP setup** for Claude Code, Cursor, Codex, and Gemini CLI (OAuth 2.1 PKCE or scoped Bearer token)
-- **Zero-dependency stdio-to-HTTP bridge** (`bin/slatekb-mcp.mjs` / `@slatekb/mcp`) for stdio-only MCP clients
+- **Zero-dependency stdio-to-HTTP bridge** (`bin/slatekb-mcp.mjs` / `slatekb-mcp` on npm) for stdio-only MCP clients
 - **Rule importer** (`scripts/import-rules.mjs`) to migrate an existing `CLAUDE.md`, `AGENTS.md`, or `.cursorrules` file into SlateKB in one command
 - **Drop-in rule templates** (`rules/`) so every agent recalls before guessing and supersedes stale notes instead of appending conflicts
 
@@ -68,7 +68,7 @@ If your MCP host only supports local stdio servers, run the zero-dependency Node
   "mcpServers": {
     "slatekb": {
       "command": "npx",
-      "args": ["-y", "@slatekb/mcp"],
+      "args": ["-y", "slatekb-mcp"],
       "env": {
         "SLATEKB_TOKEN": "skb_your_scoped_api_key"
       }
