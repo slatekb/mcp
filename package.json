@@ -1,7 +1,7 @@
 {
   "name": "slatekb-mcp",
-  "version": "1.0.0",
-  "description": "Stdio-to-Streamable-HTTP MCP bridge, rule importer, and client configs for SlateKB.",
+  "version": "1.0.1",
+  "description": "Stdio-to-Streamable-HTTP MCP bridge and client configs for SlateKB.",
   "type": "module",
   "license": "MIT",
   "homepage": "https://slatekb.com",
@@ -25,12 +25,10 @@
     "slatekb"
   ],
   "bin": {
-    "slatekb-mcp": "bin/slatekb-mcp.mjs",
-    "slatekb-import-rules": "scripts/import-rules.mjs"
+    "slatekb-mcp": "bin/slatekb-mcp.mjs"
   },
   "files": [
     "bin/",
-    "scripts/",
     "rules/",
     "README.md",
     "LICENSE"
