@@ -15,6 +15,18 @@ This repository contains:
 
 Most modern clients connect directly to `https://slatekb.com/mcp` with no local proxy required.
 
+### Try Live Public Endpoints (No Sign-Up)
+
+Want to test SlateKB over Streamable HTTP in 5 seconds without creating an account? Connect any MCP client to these public read-only knowledge bases:
+
+- **AI Deep Dive** ([hub.slatekb.com/aideepdive](https://hub.slatekb.com/aideepdive)): `https://hub.slatekb.com/aideepdive/mcp`
+- **Linux Kernel & Systems** ([hub.slatekb.com/linux](https://hub.slatekb.com/linux)): `https://hub.slatekb.com/linux/mcp`
+
+```bash
+claude mcp add --transport http slatekb-aideepdive https://hub.slatekb.com/aideepdive/mcp
+claude mcp add --transport http slatekb-linux https://hub.slatekb.com/linux/mcp
+```
+
 ### Claude Code
 
 ```bash
