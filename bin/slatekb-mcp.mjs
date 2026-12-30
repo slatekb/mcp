@@ -7,17 +7,21 @@
  * Use this bridge for stdio-only MCP clients.
  *
  * Environment:
- *   SLATEKB_TOKEN  API key from https://slatekb.com/settings (required)
- *   SLATEKB_URL    Server base URL (default: https://slatekb.com)
+ *   SLATEKB_TOKEN  API key from https://slatekb.com/settings (optional; omit for public read-only Hub)
+ *   SLATEKB_URL    Server base URL (default: https://slatekb.com when SLATEKB_TOKEN is set,
+ *                  otherwise https://hub.slatekb.com/aideepdive/mcp)
  */
 
 import readline from "node:readline";
 import { fileURLToPath } from "node:url";
 
-const VERSION = "1.0.0";
+const VERSION = "1.1.0";
+const PUBLIC_DEFAULT_URL = "https://hub.slatekb.com/aideepdive/mcp";
 
 export function resolveEndpoint(env = process.env) {
-  const base = (env.SLATEKB_URL || "https://slatekb.com").trim().replace(/\/+$/, "");
+  const hasToken = Boolean((env.SLATEKB_TOKEN || "").trim());
+  const raw = (env.SLATEKB_URL || (hasToken ? "https://slatekb.com" : PUBLIC_DEFAULT_URL)).trim();
+  const base = raw.replace(/\/+$/, "");
   if (!/^https?:\/\//i.test(base)) {
     throw new Error(`SLATEKB_URL must start with http:// or https:// (got: ${base})`);
   }
@@ -72,9 +76,11 @@ export function createBridge({ endpoint, token, fetchImpl = fetch, writeOut }) {
     const headers = {
       "Content-Type": "application/json",
       Accept: "application/json, text/event-stream",
-      Authorization: `Bearer ${token}`,
       "User-Agent": `slatekb-mcp/${VERSION}`,
     };
+    if (token) {
+      headers.Authorization = `Bearer ${token}`;
+    }
     if (sessionId) {
       headers["MCP-Session-Id"] = sessionId;
     }
@@ -167,10 +173,11 @@ function usage() {
       "",
       "Usage:",
       "  SLATEKB_TOKEN=skb_... npx -y slatekb-mcp",
+      "  npx -y slatekb-mcp  # zero-signup read-only mode (hub.slatekb.com/aideepdive/mcp)",
       "",
       "Environment:",
-      "  SLATEKB_TOKEN  Scoped API key from https://slatekb.com/settings (required)",
-      "  SLATEKB_URL    Base URL (default: https://slatekb.com)",
+      "  SLATEKB_TOKEN  Scoped API key from https://slatekb.com/settings (optional for public hubs)",
+      "  SLATEKB_URL    Base URL (default: https://slatekb.com with token, or https://hub.slatekb.com/aideepdive/mcp)",
       "",
       "Flags:",
       "  -h, --help     Show this help",
@@ -192,14 +199,12 @@ async function main() {
   }
 
   const token = (process.env.SLATEKB_TOKEN || "").trim();
+  const endpoint = resolveEndpoint(process.env);
   if (!token) {
     process.stderr.write(
-      "slatekb-mcp: SLATEKB_TOKEN is required (create a scoped key at https://slatekb.com/settings)\n"
+      `slatekb-mcp: no SLATEKB_TOKEN set; connecting read-only to ${endpoint}\n`
     );
-    process.exit(1);
   }
-
-  const endpoint = resolveEndpoint(process.env);
   const handleLine = createBridge({
     endpoint,
     token,

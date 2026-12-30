@@ -8,8 +8,9 @@ import {
   resolveEndpoint,
 } from "../bin/slatekb-mcp.mjs";
 
-test("resolveEndpoint normalizes base URLs", () => {
-  assert.equal(resolveEndpoint({}), "https://slatekb.com/mcp");
+test("resolveEndpoint normalizes base URLs and defaults to public Hub without token", () => {
+  assert.equal(resolveEndpoint({}), "https://hub.slatekb.com/aideepdive/mcp");
+  assert.equal(resolveEndpoint({ SLATEKB_TOKEN: "skb_abc" }), "https://slatekb.com/mcp");
   assert.equal(resolveEndpoint({ SLATEKB_URL: "https://slatekb.com/" }), "https://slatekb.com/mcp");
   assert.equal(resolveEndpoint({ SLATEKB_URL: "http://127.0.0.1:7778/mcp" }), "http://127.0.0.1:7778/mcp");
   assert.throws(() => resolveEndpoint({ SLATEKB_URL: "ftp://example.com" }));
@@ -70,6 +71,17 @@ test("createBridge forwards JSON-RPC over HTTP and preserves MCP-Session-Id", as
     assert.equal(seen[0].auth, "Bearer skb_test_token");
     assert.equal(seen[0].session, null);
     assert.equal(seen[1].session, "sess-42");
+
+    // Tokenless read-only mode omits Authorization header
+    const pubOut = [];
+    const pubHandle = createBridge({
+      endpoint: `http://127.0.0.1:${port}/mcp`,
+      token: "",
+      writeOut: (line) => pubOut.push(JSON.parse(line)),
+    });
+    await pubHandle(JSON.stringify({ jsonrpc: "2.0", id: 3, method: "tools/list" }));
+    assert.equal(pubOut.length, 1);
+    assert.equal(seen[2].auth, undefined);
   } finally {
     server.close();
   }

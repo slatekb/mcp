@@ -1,5 +1,6 @@
 # SlateKB MCP & Agent Toolkit
 
+[![slatekb/mcp MCP server](https://glama.ai/mcp/servers/slatekb/mcp/badges/score.svg)](https://glama.ai/mcp/servers/slatekb/mcp)
 [![SlateKB MCP connector](https://glama.ai/mcp/connectors/com.slatekb/slatekb/badges/score.svg)](https://glama.ai/mcp/connectors/com.slatekb/slatekb)
 
 Shared, deterministic memory across Claude Code, Cursor, Codex, and Gemini CLI over remote MCP (`https://slatekb.com/mcp`).
