@@ -1,31 +1,53 @@
 #!/usr/bin/env node
 /**
- * Stdio-to-Streamable-HTTP bridge for the SlateKB MCP server (https://slatekb.com/mcp).
+ * SlateKB MCP Server (https://slatekb.com)
  *
- * Clients with native Streamable HTTP support (Claude Code, Cursor, Codex, Gemini CLI)
- * can connect directly to https://slatekb.com/mcp with OAuth 2.1 or a Bearer token.
- * Use this bridge for stdio-only MCP clients.
- *
- * Environment:
- *   SLATEKB_TOKEN  API key from https://slatekb.com/settings (optional; omit for public read-only Hub)
- *   SLATEKB_URL    Server base URL (default: https://slatekb.com when SLATEKB_TOKEN is set,
- *                  otherwise https://hub.slatekb.com/aideepdive/mcp)
+ * Runs in two modes with zero external npm dependencies:
+ *   1. Local-first SQLite + FTS5 MCP server (default when SLATEKB_TOKEN and SLATEKB_URL are unset,
+ *      or when --local / --db <path> is passed). Persists verdict-tracked entries (valid / stale /
+ *      superseded) locally in ~/.slatekb/local.db with zero account or network required.
+ *   2. Hosted Streamable HTTP bridge (when SLATEKB_TOKEN or SLATEKB_URL is set). Connects stdio-only
+ *      clients to https://slatekb.com/mcp or public read-only hubs like https://hub.slatekb.com/aideepdive/mcp.
  */
 
+import os from "node:os";
+import path from "node:path";
 import readline from "node:readline";
 import { fileURLToPath } from "node:url";
 
-const VERSION = "1.1.0";
-const PUBLIC_DEFAULT_URL = "https://hub.slatekb.com/aideepdive/mcp";
+import { createLocalMcpHandler, SERVER_VERSION } from "../lib/local-mcp.mjs";
+import { LocalKnowledgeStore } from "../lib/local-store.mjs";
+
+const VERSION = SERVER_VERSION;
 
 export function resolveEndpoint(env = process.env) {
-  const hasToken = Boolean((env.SLATEKB_TOKEN || "").trim());
-  const raw = (env.SLATEKB_URL || (hasToken ? "https://slatekb.com" : PUBLIC_DEFAULT_URL)).trim();
+  const raw = (env.SLATEKB_URL || "https://slatekb.com").trim();
   const base = raw.replace(/\/+$/, "");
   if (!/^https?:\/\//i.test(base)) {
     throw new Error(`SLATEKB_URL must start with http:// or https:// (got: ${base})`);
   }
   return base.endsWith("/mcp") ? base : `${base}/mcp`;
+}
+
+export function resolveMode(args = [], env = process.env) {
+  if (args.includes("--local") || args.includes("--db") || env.SLATEKB_DB_PATH) {
+    return "local";
+  }
+  if ((env.SLATEKB_TOKEN || "").trim() || (env.SLATEKB_URL || "").trim()) {
+    return "remote";
+  }
+  return "local";
+}
+
+export function resolveDbPath(args = [], env = process.env) {
+  const idx = args.indexOf("--db");
+  if (idx >= 0 && args[idx + 1]) {
+    return args[idx + 1];
+  }
+  if ((env.SLATEKB_DB_PATH || "").trim()) {
+    return env.SLATEKB_DB_PATH.trim();
+  }
+  return path.join(os.homedir(), ".slatekb", "local.db");
 }
 
 export function parseSseJsonPayloads(bodyText) {
@@ -169,19 +191,23 @@ function usage() {
     [
       `slatekb-mcp ${VERSION}`,
       "",
-      "Stdio-to-Streamable-HTTP MCP bridge for SlateKB (https://slatekb.com/mcp).",
+      "Verdict-tracked persistent memory MCP server (local SQLite FTS5 or hosted SlateKB Cloud).",
       "",
       "Usage:",
-      "  SLATEKB_TOKEN=skb_... npx -y slatekb-mcp",
-      "  npx -y slatekb-mcp  # zero-signup read-only mode (hub.slatekb.com/aideepdive/mcp)",
+      "  npx -y slatekb-mcp                         # local SQLite FTS5 server (~/.slatekb/local.db)",
+      "  npx -y slatekb-mcp --db ./project.db       # local server with custom SQLite file",
+      "  SLATEKB_TOKEN=skb_... npx -y slatekb-mcp   # bridge to hosted https://slatekb.com/mcp",
       "",
       "Environment:",
-      "  SLATEKB_TOKEN  Scoped API key from https://slatekb.com/settings (optional for public hubs)",
-      "  SLATEKB_URL    Base URL (default: https://slatekb.com with token, or https://hub.slatekb.com/aideepdive/mcp)",
+      "  SLATEKB_DB_PATH  SQLite database path for local mode (default: ~/.slatekb/local.db)",
+      "  SLATEKB_TOKEN    Scoped API key from https://slatekb.com/settings (enables remote bridge)",
+      "  SLATEKB_URL      Remote MCP URL (default: https://slatekb.com/mcp when SLATEKB_TOKEN is set)",
       "",
       "Flags:",
-      "  -h, --help     Show this help",
-      "  -v, --version  Print version",
+      "  --local          Force standalone local SQLite FTS5 MCP server mode",
+      "  --db <path>      SQLite database path for local mode (use :memory: for ephemeral)",
+      "  -h, --help       Show this help",
+      "  -v, --version    Print version",
       "",
     ].join("\n")
   );
@@ -198,26 +224,39 @@ async function main() {
     process.exit(0);
   }
 
-  const token = (process.env.SLATEKB_TOKEN || "").trim();
-  const endpoint = resolveEndpoint(process.env);
-  if (!token) {
-    process.stderr.write(
-      `slatekb-mcp: no SLATEKB_TOKEN set; connecting read-only to ${endpoint}\n`
-    );
+  const mode = resolveMode(args, process.env);
+  let handleLine;
+  let cleanup = () => {};
+
+  if (mode === "local") {
+    const dbPath = resolveDbPath(args, process.env);
+    const store = new LocalKnowledgeStore(dbPath);
+    cleanup = () => store.close();
+    handleLine = createLocalMcpHandler({
+      store,
+      writeOut: (line) => process.stdout.write(`${line}\n`),
+    });
+  } else {
+    const token = (process.env.SLATEKB_TOKEN || "").trim();
+    const endpoint = resolveEndpoint(process.env);
+    handleLine = createBridge({
+      endpoint,
+      token,
+      writeOut: (line) => process.stdout.write(`${line}\n`),
+    });
   }
-  const handleLine = createBridge({
-    endpoint,
-    token,
-    writeOut: (line) => process.stdout.write(`${line}\n`),
-  });
 
   const rl = readline.createInterface({
     input: process.stdin,
     crlfDelay: Infinity,
   });
 
-  for await (const line of rl) {
-    await handleLine(line);
+  try {
+    for await (const line of rl) {
+      await handleLine(line);
+    }
+  } finally {
+    cleanup();
   }
 }
 

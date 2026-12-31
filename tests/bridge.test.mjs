@@ -6,10 +6,18 @@ import {
   createBridge,
   parseSseJsonPayloads,
   resolveEndpoint,
+  resolveMode,
 } from "../bin/slatekb-mcp.mjs";
 
-test("resolveEndpoint normalizes base URLs and defaults to public Hub without token", () => {
-  assert.equal(resolveEndpoint({}), "https://hub.slatekb.com/aideepdive/mcp");
+test("resolveMode selects local SQLite by default and remote when token or URL is set", () => {
+  assert.equal(resolveMode([], {}), "local");
+  assert.equal(resolveMode(["--local"], { SLATEKB_TOKEN: "skb_abc" }), "local");
+  assert.equal(resolveMode([], { SLATEKB_TOKEN: "skb_abc" }), "remote");
+  assert.equal(resolveMode([], { SLATEKB_URL: "https://hub.slatekb.com/aideepdive/mcp" }), "remote");
+});
+
+test("resolveEndpoint normalizes base URLs", () => {
+  assert.equal(resolveEndpoint({}), "https://slatekb.com/mcp");
   assert.equal(resolveEndpoint({ SLATEKB_TOKEN: "skb_abc" }), "https://slatekb.com/mcp");
   assert.equal(resolveEndpoint({ SLATEKB_URL: "https://slatekb.com/" }), "https://slatekb.com/mcp");
   assert.equal(resolveEndpoint({ SLATEKB_URL: "http://127.0.0.1:7778/mcp" }), "http://127.0.0.1:7778/mcp");
