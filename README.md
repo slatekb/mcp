@@ -3,14 +3,14 @@
 [![slatekb/mcp MCP server](https://glama.ai/mcp/servers/slatekb/mcp/badges/score.svg)](https://glama.ai/mcp/servers/slatekb/mcp)
 [![SlateKB MCP connector](https://glama.ai/mcp/connectors/com.slatekb/slatekb/badges/score.svg)](https://glama.ai/mcp/connectors/com.slatekb/slatekb)
 
-**Verdict-tracked persistent memory MCP server** for Claude Code, Cursor, Codex, and Gemini CLI, with zero external npm dependencies.
+**Safe, verdict-tracked shared memory MCP server** for Claude Code, Cursor, Codex, ChatGPT, and Gemini CLI, with zero external npm dependencies.
 
 Every stored note returns an explicit lifecycle verdict:
 - **`valid`**: active decision, standing rule, or current fact (trust it)
 - **`stale`**: timed status fact whose `expires_in` TTL elapsed (re-verify before relying)
 - **`superseded`**: retired fact replaced by a newer entry (follow `superseded_by`)
 
-Run it **100% locally** out of the box (SQLite + FTS5 BM25 via Node's built-in `node:sqlite`, zero account or network required), or connect to **[SlateKB Cloud](https://slatekb.com)** when you want cross-machine sync, team workspaces, OAuth 2.1, Live Apps, page-grounded PDFs, and public MCP Hubs.
+Run it **100% locally** out of the box (SQLite + FTS5 BM25 via Node's built-in `node:sqlite`, zero account or network required), or connect to **[SlateKB Cloud](https://slatekb.com)** (free for individuals and teams) for cross-agent sync, clean vs. untrusted memory isolation, fail-closed sink protection, anomaly alerts, snapshots and rollback, live dashboards, and page-searchable PDFs.
 
 ## Tools Included (9 MCP Tools)
 
@@ -53,17 +53,13 @@ docker build -t slatekb-mcp .
 docker run -i --rm -v slatekb-data:/data -e SLATEKB_DB_PATH=/data/local.db slatekb-mcp
 ```
 
-## Hosted SlateKB Cloud & Public Read-Only Hubs (Optional)
+## Hosted SlateKB Cloud (Free for Individuals & Teams)
 
-Need multi-machine sync across Claude Code, Cursor, Codex, and Gemini, team workspaces, Live Apps, page-grounded PDFs, or public publications? Connect directly over Streamable HTTP MCP:
+Need safe shared memory across Claude Code, Cursor, Codex, ChatGPT, and Gemini, clean vs. untrusted isolation, fail-closed tool-call sink gating, Merkle-pinned snapshots and rollback, team workspaces, live dashboards, or page-searchable PDFs? Connect directly over Streamable HTTP MCP:
 
 ```bash
 # Personal or team workspace (OAuth 2.1 PKCE)
 claude mcp add --transport http slatekb https://slatekb.com/mcp
-
-# Try live public read-only knowledge hubs in 5 seconds (no sign-up)
-claude mcp add --transport http slatekb-aideepdive https://hub.slatekb.com/aideepdive/mcp
-claude mcp add --transport http slatekb-linux https://hub.slatekb.com/linux/mcp
 ```
 
 For stdio-only clients connecting to hosted SlateKB, set `SLATEKB_TOKEN` (from [slatekb.com/settings](https://slatekb.com/settings)):
@@ -84,6 +80,18 @@ For stdio-only clients connecting to hosted SlateKB, set `SLATEKB_TOKEN` (from [
 
 Inspect the hosted remote endpoint via the [SlateKB Glama MCP Connector](https://glama.ai/mcp/connectors/com.slatekb/slatekb) and [Glama MCP Inspector](https://glama.ai/mcp/inspector).
 
+## Local Agent Scanner & Protection CLI (`kb`)
+
+Audit your repo's `CLAUDE.md`, `AGENTS.md`, Cursor rules, hooks, and MCP configs offline with zero account required, or install the fail-closed Claude Code sink-gate hook in one command:
+
+```bash
+curl -fsSL https://slatekb.com/install.sh | sh   # or: brew install slatekb/tap/kb
+kb scan .
+kb protect --claude
+```
+
+See [`github.com/slatekb/cli`](https://github.com/slatekb/cli) for the full CLI, OWASP ASI06 / MITRE AML.T0080 reference monitor controls (`kb policy`, `kb snapshot`, `kb rollback`, `kb anomalies`, `kb segment-schema`, `kb verify-log`), and pre-commit / SARIF CI integration.
+
 ## Agent Rule Templates
 
 Drop-in instruction snippets in [`rules/`](./rules/):
@@ -92,10 +100,10 @@ Drop-in instruction snippets in [`rules/`](./rules/):
 - [`rules/cursor-slatekb.mdc`](./rules/cursor-slatekb.mdc)
 - [`rules/GEMINI.md`](./rules/GEMINI.md)
 
-## Benchmark & Optional CLI
+## Benchmarks
 
-- Reproducible 24-scenario stale-memory benchmark (100% verdict-tracked vs 25% naive RAG): [`github.com/slatekb/stale-memory-bench`](https://github.com/slatekb/stale-memory-bench)
-- Optional native `kb` CLI: `curl -fsSL https://slatekb.com/install.sh | sh` (or `brew install slatekb/tap/kb`)
+- Stale-memory benchmark (100% verdict-tracked vs. 29.2% dense RAG top-1): [`github.com/slatekb/stale-memory-bench`](https://github.com/slatekb/stale-memory-bench)
+- OWASP ASI06 / MITRE AML.T0080 memory-poisoning benchmark: [`github.com/slatekb/asi06-bench`](https://github.com/slatekb/asi06-bench)
 
 ## Tests
 
